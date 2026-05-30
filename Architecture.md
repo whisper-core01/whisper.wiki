@@ -35,20 +35,12 @@ Whisper Core is built on **4 isolated layers**, each with explicit responsibilit
 
 **Wasmtime Sandboxes — Isolated Computation**
 
-```
-MCE    → Entropy digestion, key derivation
-BAL    → IPC routing, message transport
-VOXMESH → Topology, state aggregation
-VAULT  → Sealed persistent KV store
-LEMONADE → Escalation monitoring, threat response
-DOME   → Inbound filtering, capability validation
-MEMBRANE → Attack detection, event generation
-```
+MCE / BAL / VOXMESH / VAULT / LEMONADE / DOME / MEMBRANE
 
-**Properties:**
-- Zero cross-organ memory access
-- Fuel-limited execution (Wasmtime trap on exhaustion)
-- Explicit capabilities (minimal privilege)
+Each organ:
+- Zero cross-memory access
+- Fuel-limited execution
+- Explicit capabilities
 - WASI imports audited
 
 **Responsibility:** Deterministic, isolated computation
@@ -59,20 +51,9 @@ MEMBRANE → Attack detection, event generation
 
 **Detection + Escalation → IMMEDIATE SHUTDOWN**
 
-**7 Detection Vectors:**
-1. KEY_REMOVED (udev /dev/sdb*)
-2. SESSION_CLOSED (systemd signal)
-3. CHASSIS_OPEN (ACPI event)
-4. HYPERVISOR_DETECTED (HW-04)
-5. SMBIOS_DIVERGENCE (HW-06)
-6. IOMMU_OFF (HW-07)
-7. BIOS_COMPROMISED (TPM mismatch)
+**7 Detection Vectors:** Key removal, session close, chassis open, hypervisor, SMBIOS divergence, IOMMU off, BIOS compromise
 
-**4 Escalation Levels:**
-- LEVEL 0 (0.0–0.25) → LOG + MONITOR
-- LEVEL 1 (0.25–0.5) → ISOLATE + ALERT
-- LEVEL 2 (0.5–0.75) → DEGRADE + LOCK
-- LEVEL 3 (0.75–1.0) → IMMEDIATE SHUTDOWN (microseconds)
+**4 Escalation Levels:** LOG → ISOLATE → DEGRADE → SHUTDOWN
 
 **Responsibility:** Autonomous threat response
 
@@ -83,30 +64,5 @@ MEMBRANE → Attack detection, event generation
 **Any divergence at any layer → Membrane escalation → IMMEDIATE SHUTDOWN**
 
 ---
-
-## Data Flow
-
-```
-Hardware Substrate
-    ↓ (Attestation)
-NixOS + LUKS2
-    ↓ (Boot → Exec Env)
-Wasmtime Organs (7 isolated)
-    ↓ (Runtime)
-Membrane Sentinel
-    ↓ (Detection → Escalation)
-IMMEDIATE SHUTDOWN (if threat detected)
-```
-
----
-
-## Guarantees
-
-- ✅ Full attestation chain
-- ✅ Deterministic invariants
-- ✅ Non-correlatable execution
-- ✅ Sealed persistence
-- ✅ Zero cloud dependency
-- ✅ Reproducible builds
 
 See **[WOS v0.1](WOS-v0.1)** for detailed specification.
